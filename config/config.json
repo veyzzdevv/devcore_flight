@@ -1,0 +1,16 @@
+{
+  "speed": 1400,
+  "boost": 3200,
+  "doubleTapMs": 550,
+  "defaultSmoke": "black",
+  "smoke": {
+    "black": [{ "path": "/Game/VFX/Enemies/Dark_Wizards/VFX_NS_DW_FastTravel.VFX_NS_DW_FastTravel", "scale": 1 }],
+    "red": [{ "path": "/Game/VFX/Enemies/Dark_Wizards/VFX_NS_DW_FastTravel_Red.VFX_NS_DW_FastTravel_Red", "scale": 1 }],
+    "orange": [{ "path": "/Game/VFX/Enemies/Dark_Wizards/VFX_NS_DW_FastTravel_Orange.VFX_NS_DW_FastTravel_Orange", "scale": 1 }],
+    "purple": [{ "path": "/Game/VFX/Enemies/Dark_Wizards/VFX_NS_DW_FastTravel_Purple.VFX_NS_DW_FastTravel_Purple", "scale": 1 }],
+    "silver": [
+      { "path": "/Game/VFX/Niagara/CinematicFX/Cin_MissionFGH_BootUpHaven/VFX_NS_HavenSwirl_Trail.VFX_NS_HavenSwirl_Trail", "scale": 3 },
+      { "path": "/Game/VFX/Particles/Magic/Patronus/VFX_NS_CIN_PatronusRabbit_Trail.VFX_NS_CIN_PatronusRabbit_Trail", "scale": 3 }
+    ]
+  }
+}

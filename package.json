@@ -1,0 +1,17 @@
+{
+  "name": "devcore_flight",
+  "version": "1.0.0",
+  "author": "veyzzdev",
+  "description": "Fly as a trail of smoke with a double jump. Admins decide who may fly.",
+  "license": "MIT",
+  "mafiahub": {
+    "clientScripts": ["core/client.js", "client/main.js"],
+    "serverScripts": ["server/main.js"],
+    "files": ["ui/**"],
+    "exports": ["canFly", "isFlying", "setAllowed", "land"],
+    "errorBehavior": "stop",
+    "resourceDependencies": [
+      { "name": "devcore_appearance", "version": "*", "optional": true }
+    ]
+  }
+}

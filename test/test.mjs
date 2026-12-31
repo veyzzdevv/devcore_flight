@@ -1,0 +1,75 @@
+// credit: veyzzdev
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { command, emit, last, load, notice, objects, player, request, restart, tick, world } from "./fake-server.mjs";
+
+load("devcore_flight");
+const config = JSON.parse(readFileSync(new URL("../config/config.json", import.meta.url)));
+const ann = player(1, "Ann"), bob = player(2, "Bob"), eve = player(3, "Eve");
+const F = "devcore_flight:";
+const smoke = () => [...objects].filter((id) => id.includes(":smoke:")).length;
+const start = (who) => request(who, `${F}start`);
+emit("consoleCommand", "devcore", ["staff", "Eve", "admin"]);
+
+assert.equal(last(request(ann, `${F}hello`), "allowed").on, false);
+assert.equal(last(request(eve, `${F}hello`), "allowed").on, true);
+world.sent.length = 0;
+emit("loadingFinished", eve);
+assert.equal(last(world.sent, "allowed").on, true);
+assert.match(notice(start(ann)), /not learned/);
+assert.equal(smoke(), 0);
+assert.ok(last(start(eve), "fly"));
+assert.equal(smoke(), config.smoke.black.length);
+assert.equal(last(start(eve), "fly"), undefined);
+assert.match(notice(command(ann, "smoke red")), /not learned/);
+assert.match(notice(command(eve, "smoke constructor")), /Choose a smoke: black, red/);
+assert.match(notice(command(eve, "smoke Silver")), /now silver/);
+assert.equal(smoke(), config.smoke.silver.length);
+request(eve, `${F}stop`);
+assert.equal(smoke(), 0);
+start(eve);
+assert.equal(smoke(), config.smoke.silver.length);
+request(eve, `${F}stop`);
+assert.equal(smoke(), 0);
+
+assert.match(notice(command(ann, "flight")), /Only admins/);
+assert.match(notice(request(ann, `${F}set`, { player: 1, on: true })), /Only admins/);
+assert.match(notice(request(eve, `${F}set`, { player: 1, on: 1 })), /not valid/);
+assert.match(notice(request(eve, `${F}set`, { player: 99, on: true })), /has left/);
+const view = last(command(eve, "flight"), "view");
+assert.ok(!JSON.stringify(view).includes("acc"));
+let sent = request(eve, `${F}set`, { player: 1, on: true });
+assert.equal(sent.find((entry) => entry.to === 1 && entry.name === `${F}allowed`).data.on, true);
+assert.equal(last(sent, "view").online[0].allowed, true);
+
+restart("devcore_flight");
+assert.ok(last(start(ann), "fly"));
+sent = request(eve, `${F}set`, { player: 1, on: false });
+assert.ok(sent.some((entry) => entry.to === 1 && entry.name === `${F}land`));
+assert.equal(smoke(), 0);
+assert.match(notice(start(ann)), /not learned/);
+
+Exports.get("devcore_flight", "setAllowed")(bob, true);
+start(bob);
+bob.virtualWorld = 5;
+tick();
+assert.equal(smoke(), 0);
+start(bob);
+bob.hp = 0;
+tick();
+assert.deepEqual([smoke(), last(start(bob), "fly")], [0, undefined]);
+bob.hp = 50;
+start(bob);
+world.players.splice(world.players.indexOf(bob), 1);
+emit("playerDisconnected", bob);
+assert.equal(smoke(), 0);
+const { away } = last(command(eve, "flight"), "view");
+assert.equal(away[0].name, "Bob");
+request(eve, `${F}take`, { id: away[0].id });
+assert.equal(last(command(eve, "flight"), "view").away.length, 0);
+start(eve);
+emit("consoleCommand", "devcore", ["staff", "Eve", "none"]);
+assert.equal(smoke(), 0);
+assert.deepEqual(world.errors, []);
+process.stdout.write("ok\n");
+await import("./walls.mjs");
